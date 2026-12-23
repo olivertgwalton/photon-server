@@ -91,18 +91,27 @@ function stop(index: number) {
 	return Math.min(index, (api?.scrollSnapList().length ?? 1) - 1);
 }
 
+// Once the row has come to rest, the card at its start: a row gone through
+// passes its cards, and only one it rests on is told.
+function rested() {
+	const card = shown[api?.selectedScrollSnap() ?? -1];
+	if (card) onrest?.(card);
+}
+
+// To a card, at once for a reader who asks for less motion: the carousel
+// calls that no coming to rest, so the card is told of here.
+function go(index: number) {
+	const still = prefersReducedMotion.current;
+	api?.scrollTo(stop(index), still);
+	if (still) rested();
+}
+
 $effect(() => {
 	const row = api;
 	if (!row) return;
 	const measure = () => {
 		back = row.canScrollPrev();
 		on = row.canScrollNext();
-	};
-	// Once the row has come to rest, the card at its start: a row gone
-	// through passes its cards, and only one it rests on is told.
-	const rested = () => {
-		const card = shown[row.selectedScrollSnap()];
-		if (card) onrest?.(card);
 	};
 	row.on("select", measure).on("reInit", measure).on("settle", rested);
 	measure();
@@ -111,10 +120,13 @@ $effect(() => {
 });
 
 // Each new set of cards starts at the row's start, or at the page's own card
-// where it has one.
+// where it has one. The carousel learns of new cards only after this runs, so
+// it is told to count its stops again first: a longer set's card may be past
+// the last of the old ones.
 const ids = $derived([...shown, ...items].map((c) => c.id).join());
 $effect(() => {
 	ids;
+	api?.reInit();
 	api?.scrollTo(
 		stop(current ? shown.findIndex((c) => c.id === current) : 0),
 		true,
@@ -126,10 +138,7 @@ $effect(() => {
 function page(direction: 1 | -1) {
 	if (!api) return;
 	const by = Math.max(1, api.slidesInView().length - 1);
-	api.scrollTo(
-		stop(Math.max(0, api.selectedScrollSnap() + direction * by)),
-		prefersReducedMotion.current,
-	);
+	go(Math.max(0, api.selectedScrollSnap() + direction * by));
 }
 
 // Left and Right step from card to card, as a row goes on a TV: the next
@@ -145,7 +154,7 @@ function step(event: KeyboardEvent) {
 	if (at < 0 || !next) return;
 	event.preventDefault();
 	next.focus({ preventScroll: true });
-	api?.scrollTo(stop(at + by), prefersReducedMotion.current);
+	go(at + by);
 }
 
 // Safari gives a link it is clicked on no focus (it focuses the page's main
