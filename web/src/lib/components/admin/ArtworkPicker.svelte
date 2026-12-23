@@ -84,7 +84,7 @@ const reset = () =>
 	</Tabs.List>
 	<Tabs.Content value={$state.eager(kind)} class="grid gap-4 pt-2">
 		<svelte:boundary>
-			{@const { data, error } = await listed}
+			{const { data, error } = $derived(await listed)}
 			{#if !data}
 				<p role="alert" class="text-destructive text-sm">
 					{problemMessage(error)}

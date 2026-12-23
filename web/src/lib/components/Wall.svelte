@@ -165,7 +165,7 @@ const sizes = $derived(`${Math.ceil(cardWidth) || 200}px`);
 >
 	{#if width}
 		{#each shown as index (index)}
-			{@const c = card(index)}
+			{const c = $derived(card(index))}
 			<li
 				{@attach index === jumped && c ? focusCard : undefined}
 				aria-setsize={total}

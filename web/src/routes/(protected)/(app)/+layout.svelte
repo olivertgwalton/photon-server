@@ -71,9 +71,9 @@ $effect(() => connectLive(admin ? stream : undefined));
 			<div class="flex items-center justify-end gap-3">
 				{#if data.me.role === "admin"}
 					<svelte:boundary pending={nothing} onerror={console.error}>
-						{@const ActivityMenu = (
-							await import("#lib/components/ActivityMenu.svelte")
-						).default}
+						{const ActivityMenu = $derived(
+							(await import("#lib/components/ActivityMenu.svelte")).default,
+						)}
 						<ActivityMenu libraries={data.libraries} />
 					</svelte:boundary>
 					<a
@@ -105,40 +105,41 @@ $effect(() => connectLive(admin ? stream : undefined));
 	visits open none, and their first page should not wait on them. -->
 {#if shell.picker.ids.length}
 	<svelte:boundary pending={nothing} onerror={console.error}>
-		{@const PlaylistPicker = (
-			await import("#lib/components/PlaylistPicker.svelte")
-		).default}
+		{const PlaylistPicker = $derived(
+			(await import("#lib/components/PlaylistPicker.svelte")).default,
+		)}
 		<PlaylistPicker />
 	</svelte:boundary>
 {/if}
 {#if shell.sharing.url}
 	<svelte:boundary pending={nothing} onerror={console.error}>
-		{@const ShareDialog = (await import("#lib/components/ShareDialog.svelte"))
-			.default}
+		{const ShareDialog = $derived(
+			(await import("#lib/components/ShareDialog.svelte")).default,
+		)}
 		<ShareDialog />
 	</svelte:boundary>
 {/if}
 {#if shell.subtitleSearch.id}
 	<svelte:boundary pending={nothing} onerror={console.error}>
-		{@const SubtitleSearch = (
-			await import("#lib/components/SubtitleSearch.svelte")
-		).default}
+		{const SubtitleSearch = $derived(
+			(await import("#lib/components/SubtitleSearch.svelte")).default,
+		)}
 		<SubtitleSearch />
 	</svelte:boundary>
 {/if}
 {#if shell.versions.id}
 	<svelte:boundary pending={nothing} onerror={console.error}>
-		{@const VersionPicker = (
-			await import("#lib/components/VersionPicker.svelte")
-		).default}
+		{const VersionPicker = $derived(
+			(await import("#lib/components/VersionPicker.svelte")).default,
+		)}
 		<VersionPicker />
 	</svelte:boundary>
 {/if}
 {#if shell.confirming.title}
 	<svelte:boundary pending={nothing} onerror={console.error}>
-		{@const ConfirmDialog = (
-			await import("#lib/components/ConfirmDialog.svelte")
-		).default}
+		{const ConfirmDialog = $derived(
+			(await import("#lib/components/ConfirmDialog.svelte")).default,
+		)}
 		<ConfirmDialog />
 	</svelte:boundary>
 {/if}
@@ -146,21 +147,21 @@ $effect(() => connectLive(admin ? stream : undefined));
 	with it, which no one else's first page should wait on. -->
 {#if data.me.role === "admin"}
 	<svelte:boundary pending={nothing} onerror={console.error}>
-		{@const TitleEditor = (
-			await import("#lib/components/admin/TitleEditor.svelte")
-		).default}
+		{const TitleEditor = $derived(
+			(await import("#lib/components/admin/TitleEditor.svelte")).default,
+		)}
 		<TitleEditor />
 	</svelte:boundary>
 	<svelte:boundary pending={nothing} onerror={console.error}>
-		{@const RefreshDialog = (
-			await import("#lib/components/admin/RefreshDialog.svelte")
-		).default}
+		{const RefreshDialog = $derived(
+			(await import("#lib/components/admin/RefreshDialog.svelte")).default,
+		)}
 		<RefreshDialog />
 	</svelte:boundary>
 	<svelte:boundary pending={nothing} onerror={console.error}>
-		{@const CollectionPicker = (
-			await import("#lib/components/admin/CollectionPicker.svelte")
-		).default}
+		{const CollectionPicker = $derived(
+			(await import("#lib/components/admin/CollectionPicker.svelte")).default,
+		)}
 		<CollectionPicker />
 	</svelte:boundary>
 {/if}

@@ -163,9 +163,10 @@ function took(started?: string, finished?: string) {
 	</Table.Header>
 	<Table.Body>
 		{#each data.tasks as task (task.key)}
-			{@const running =
-				task.running || live.state.tasks.some((t) => t.key === task.key)}
-			{@const w = work(task)}
+			{const running = $derived(
+				task.running || live.state.tasks.some((t) => t.key === task.key),
+			)}
+			{const w = $derived(work(task))}
 			<Table.Row>
 				<Table.Cell class="whitespace-normal">
 					<p class="text-ink font-semibold">{words.tasks[task.key].name}</p>

@@ -462,7 +462,7 @@ async function ask() {
 								a few minutes.
 							</p>
 						{:else if data.next}
-							{@const next = data.next}
+							{const next = $derived(data.next)}
 							<Button
 								href={playHref(next.id)}
 								size="lg"
@@ -478,7 +478,7 @@ async function ask() {
 							</Button>
 						{/if}
 						{#if shuffles}
-							{@const id = shuffles}
+							{const id = $derived(shuffles)}
 							<Button
 								variant="glass"
 								size="icon-lg"
@@ -608,7 +608,7 @@ async function ask() {
 							</DropdownMenu.Content>
 						</DropdownMenu.Root>
 						{#if t.themes?.length}
-							{@const themes = t.themes}
+							{const themes = $derived(t.themes)}
 							<svelte:boundary>
 								{#if await data.themeMusic}
 									<!-- An episode of the same show goes on with the tune already playing. -->
@@ -719,7 +719,7 @@ async function ask() {
 		{/if}
 
 		<svelte:boundary>
-			{@const similar = await data.similar}
+			{const similar = $derived(await data.similar)}
 			{#if similar?.length}
 				<Rail
 					title="More like this"

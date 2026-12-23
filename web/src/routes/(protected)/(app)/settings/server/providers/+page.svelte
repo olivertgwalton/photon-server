@@ -97,7 +97,7 @@ async function register(event: SubmitEvent) {
 
 <div class="grid max-w-2xl gap-4">
 	{#each data.providers as provider (provider.id)}
-		{@const id = provider.id}
+		{const id = $derived(provider.id)}
 		<Card.Root>
 			<Card.Header>
 				<Card.Title><h2 class="heading">{provider.name}</h2></Card.Title>
@@ -176,7 +176,9 @@ async function register(event: SubmitEvent) {
 	{#if data.plugins.length}
 		<ul class="grid gap-3">
 			{#each data.plugins as plugin (plugin.id)}
-				{@const path = { params: { path: { slug: slug(plugin.provider) } } }}
+				{const path = $derived({
+					params: { path: { slug: slug(plugin.provider) } },
+				})}
 				<li
 					class="bg-raise flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl p-4"
 				>

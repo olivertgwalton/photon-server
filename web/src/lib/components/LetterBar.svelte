@@ -20,7 +20,7 @@ const counts = $derived(new Map(letters.map((l) => [l.letter, l.count])));
 		class="flex flex-wrap gap-0.5 md:sticky md:top-20 md:flex-col md:flex-nowrap"
 	>
 		{#each all as letter (letter)}
-			{@const count = counts.get(letter) ?? 0}
+			{const count = $derived(counts.get(letter) ?? 0)}
 			<li>
 				<button
 					type="button"

@@ -86,7 +86,7 @@ async function run() {
 			</p>
 			<ul class="grid min-w-0 gap-2" role="status">
 				{#each check.nodes as node (node.id)}
-					{@const ok = node.access === "readable" && node.entries > 0}
+					{const ok = $derived(node.access === "readable" && node.entries > 0)}
 					<li class="flex items-start gap-2 text-sm">
 						{#if ok}
 							<CircleCheckIcon

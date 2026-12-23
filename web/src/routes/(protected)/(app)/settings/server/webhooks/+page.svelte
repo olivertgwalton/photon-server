@@ -128,7 +128,7 @@ async function add(event: SubmitEvent) {
 {#if data.webhooks.length}
 	<ul class="grid gap-3">
 		{#each data.webhooks as hook (hook.id)}
-			{@const path = { params: { path: { id: hook.id } } }}
+			{const path = $derived({ params: { path: { id: hook.id } } })}
 			<li
 				class="bg-raise grid gap-3 rounded-xl p-4 sm:grid-cols-[1fr_auto] sm:items-start"
 			>

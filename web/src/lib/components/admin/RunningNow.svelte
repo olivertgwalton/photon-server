@@ -27,7 +27,7 @@ const words = vocabulary();
 </script>
 
 {#each live.scans as scan (scan.library_id)}
-	{@const name = libraries.get(scan.library_id) ?? "a library"}
+	{const name = $derived(libraries.get(scan.library_id) ?? "a library")}
 	<div class="grid gap-1" role="status">
 		<p class="text-ink text-sm font-semibold">Scanning {name}</p>
 		<ScanProgress {scan} {name} />
@@ -48,8 +48,10 @@ const words = vocabulary();
 {#if jobs.length}
 	<ul class="grid gap-3 text-sm" aria-label="Jobs running">
 		{#each jobs as job (job.kind)}
-			{@const name = words.jobs[job.kind]}
-			{@const said = `${job.done.toLocaleString()} of ${job.total.toLocaleString()}`}
+			{const name = $derived(words.jobs[job.kind])}
+			{const said = $derived(
+				`${job.done.toLocaleString()} of ${job.total.toLocaleString()}`,
+			)}
 			<li class="grid gap-1.5">
 				<p class="flex justify-between gap-4">
 					<span class="text-ink">{name}</span>

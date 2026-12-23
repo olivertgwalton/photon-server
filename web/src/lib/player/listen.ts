@@ -236,12 +236,7 @@ export function qualityKbps(quality: Quality): number {
 // Plexamp's: k or Space to play and pause, j and l to go back and on ten
 // seconds, Shift+N and Shift+P for the next and the one before, m to mute.
 export type KeyAction =
-	| "toggle"
-	| "back"
-	| "forward"
-	| "next"
-	| "previous"
-	| "mute";
+	"toggle" | "back" | "forward" | "next" | "previous" | "mute";
 
 export function keyAction(e: {
 	key: string;

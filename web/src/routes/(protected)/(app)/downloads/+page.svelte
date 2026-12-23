@@ -41,12 +41,14 @@ pollWhile(
 		<ul class="divide-line divide-y">
 			{#each data.downloads as d (d.id)}
 				<!-- A version in several files is downloaded a file at a time: each says which. -->
-				{@const name = [
-					d.show ? `${d.show}: ${d.title}` : d.title,
-					d.parts > 1 && `part ${d.part_index + 1} of ${d.parts}`,
-				]
-					.filter(Boolean)
-					.join(", ")}
+				{const name = $derived(
+					[
+						d.show ? `${d.show}: ${d.title}` : d.title,
+						d.parts > 1 && `part ${d.part_index + 1} of ${d.parts}`,
+					]
+						.filter(Boolean)
+						.join(", "),
+				)}
 				<li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
 					<div class="grid min-w-0 flex-1 gap-1">
 						<a
