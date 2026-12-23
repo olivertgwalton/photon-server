@@ -291,16 +291,19 @@ jobs:
         run: windows/build-services.sh services
       # Started as the tray starts it, by a program that is not MSYS2's: started from MSYS2's own
       # shell, a Valkey that carries its own copy of MSYS2's runtime exits before it says anything.
-      - name: Start Valkey
-        shell: pwsh
-        run: >-
-          Start-Process services\valkey\bin\valkey-server.exe
-          -ArgumentList '--port 6379 --save "" --appendonly no'
-          -RedirectStandardOutput valkey.log -RedirectStandardError valkey.err -WindowStyle Hidden
+      # In one step with the tests, as a step's programs end with it.
       - name: Valkey passes the kv tests
+        shell: pwsh
         env:
           TEST_VALKEY_URL: valkey://127.0.0.1:6379
-        run: go test -tags integration -count=1 ./internal/kv/ || { cat valkey.log valkey.err; exit 1; }
+        run: |
+          $valkey = Start-Process services\valkey\bin\valkey-server.exe -PassThru -WindowStyle Hidden `
+            -ArgumentList '--port 6379 --save "" --appendonly no' `
+            -RedirectStandardOutput valkey.log -RedirectStandardError valkey.err
+          go test -tags integration -count=1 ./internal/kv/
+          $failed = $LASTEXITCODE
+          $valkey.Kill()
+          if ($failed) { Get-Content valkey.log, valkey.err; exit $failed }
       - name: Build the installer
         run: |
           unzip -q photon-server_*.zip
