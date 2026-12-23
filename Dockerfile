@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # The web app is files, the same on every platform, so it is built once on the builder's.
-FROM --platform=$BUILDPLATFORM oven/bun:1.4 AS web
+FROM --platform=$BUILDPLATFORM oven/bun:1.5 AS web
 WORKDIR /web
 COPY web/package.json web/bun.lock ./
 RUN bun install --frozen-lockfile
