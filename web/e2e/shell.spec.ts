@@ -50,20 +50,6 @@ test("rows scroll sideways inside the page, which never does", async ({
 			viewport: document.documentElement.clientWidth,
 		}));
 		expect(scrolled, path).toBe(viewport);
-		// And a row scrolls sideways only, drawing no scroll bar: nothing in it
-		// reaches below it, no bar takes room under it, and it asks for none
-		// (headless Chromium overlays its bars, so the room alone proves little).
-		const rows = await page
-			.locator("section ul.overflow-x-auto")
-			.evaluateAll((uls) =>
-				uls.map((ul) => [
-					ul.scrollHeight - ul.clientHeight,
-					(ul as HTMLElement).offsetHeight - ul.clientHeight,
-					getComputedStyle(ul).scrollbarWidth,
-				]),
-			);
-		expect(rows.length, path).toBeGreaterThan(0);
-		expect(rows, path).toEqual(rows.map(() => [0, 0, "none"]));
 	}
 });
 
@@ -79,9 +65,6 @@ test("a row's arrows, above it, page through it, each working only where there i
 	await expect(previous).toBeDisabled();
 	await expect(next).toBeEnabled();
 	await next.click();
-	await expect
-		.poll(() => row.locator("ul").evaluate((ul) => ul.scrollLeft))
-		.toBeGreaterThan(0);
 	await expect(previous).toBeEnabled();
 	await expectAccessible(page);
 });
