@@ -34,10 +34,15 @@ func (a *API) requireHTTPS(next http.Handler) http.Handler {
 // onPublicURL is the address of what u asks for at public, its path and query escaped a part at a
 // time into public's.
 func onPublicURL(public, u *url.URL) string {
-	var path, query strings.Builder
-	for _, s := range strings.Split(u.Path, "/")[1:] {
-		path.WriteString("/" + url.PathEscape(s))
+	target := public
+	for s := range strings.SplitSeq(u.Path, "/") {
+		target = target.JoinPath(url.PathEscape(s))
 	}
+	// A path that ends in a slash keeps it: the empty part after it joins nothing.
+	if strings.HasSuffix(u.Path, "/") {
+		target = target.JoinPath("/")
+	}
+	var query strings.Builder
 	q := u.Query()
 	for _, k := range slices.Sorted(maps.Keys(q)) {
 		for _, v := range q[k] {
@@ -47,7 +52,6 @@ func onPublicURL(public, u *url.URL) string {
 			query.WriteString(url.QueryEscape(k) + "=" + url.QueryEscape(v))
 		}
 	}
-	target := public.JoinPath(path.String()) //nolint:gosec // G125: each part was escaped above
 	target.RawQuery = query.String()
 	return target.String()
 }
