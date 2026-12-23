@@ -18,13 +18,13 @@ let {
 const shown = $derived(text);
 let clamped = $state(false);
 const measure: Attachment<HTMLParagraphElement> = (p) => {
-	shown;
+	void shown;
 	return onResize(() => {
 		clamped = p.scrollHeight > p.clientHeight + 1;
 	})(p);
 };
 let open = $derived.by(() => {
-	shown;
+	void shown;
 	return false;
 });
 </script>

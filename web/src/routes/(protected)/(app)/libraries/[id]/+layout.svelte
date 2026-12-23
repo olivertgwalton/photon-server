@@ -25,7 +25,7 @@ const tabs = $derived(
 	<nav aria-label="{data.library.name} views" class="border-line border-b">
 		<ul class="-mb-px flex gap-1 overflow-x-auto">
 			{#each tabs as tab (tab.href)}
-				{@const here = page.url.pathname === tab.href}
+				{const here = $derived(page.url.pathname === tab.href)}
 				<li>
 					<a
 						href={tab.href}

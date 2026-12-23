@@ -124,7 +124,7 @@ const absence = (e: Entry, day: string) =>
 {/snippet}
 
 {#snippet chip(e: Entry)}
-	{@const Icon = e.kind === "movie" ? FilmIcon : TvIcon}
+	{const Icon = $derived(e.kind === "movie" ? FilmIcon : TvIcon)}
 	<a
 		href={href(e)}
 		title="{heading(e)} {place(e)} · {e.title}"

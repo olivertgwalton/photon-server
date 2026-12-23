@@ -1,16 +1,18 @@
 <script lang="ts" generics="T extends Record<'id', string>">
 import ChevronLeftIcon from "@lucide/svelte/icons/chevron-left";
 import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
+import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
 import type { Snippet } from "svelte";
-import type { Attachment } from "svelte/attachments";
-import { on as listen } from "svelte/events";
+import { prefersReducedMotion } from "svelte/motion";
 import type { Shape } from "#lib/artwork.ts";
 import { cardRailScale } from "#lib/cardsize.svelte.ts";
+import type { CarouselAPI } from "#lib/components/ui/carousel/context.ts";
+import * as Carousel from "#lib/components/ui/carousel/index.ts";
 import { railLimit } from "#lib/rows.ts";
-import { onResize } from "#lib/size.ts";
 import TitleCard, { type CardLike } from "./TitleCard.svelte";
 
-// A named row of titles that scrolls sideways. Where it holds more than it
+// A named row of titles that goes sideways, as a carousel: dragged, swiped,
+// scrolled by a trackpad or paged by its arrows, it rests on a card. Where it holds more than it
 // shows (or `total` says there are more than it was given), its heading leads
 // to the whole of it at `href`; a row whose `pill` is always leads there
 // however much it holds. Its `cards` are TitleCards; other `items` are
@@ -63,9 +65,6 @@ const more = $derived.by(() => {
 });
 
 const id = $props.id();
-// How long a row is still before the card it stopped on is told of, as the
-// apps wait before a passing card dresses the showcase.
-const restMs = 150;
 
 // Each card's width, and what its picture is asked for at.
 // Each card's width at Standard, which the card size takes further.
@@ -80,65 +79,72 @@ const width = $derived(
 	}[shape],
 );
 const scale = $derived(cardRailScale());
-// Which ways there is more to scroll to, for the arrows.
-let list = $state<HTMLUListElement>();
+// Which ways there is more to go, for the arrows.
+let api = $state<CarouselAPI>();
+let list = $state<HTMLDivElement | null>(null);
 let back = $state(false);
 let on = $state(false);
-function measure() {
-	if (!list) return;
-	back = list.scrollLeft > 1;
-	on = list.scrollLeft + list.clientWidth < list.scrollWidth - 1;
-}
-const resized = onResize(measure);
 
-// Once the row has stopped for a moment, the card at its start: a row
-// scrolled through passes its cards, and only one it rests on is told.
-let settling: ReturnType<typeof setTimeout> | undefined;
-function scrolled() {
+// A card's place among the row's stops: the row stops at each card until its
+// end is in view, and the cards after that share the last stop.
+function stop(index: number) {
+	return Math.min(index, (api?.scrollSnapList().length ?? 1) - 1);
+}
+
+// Once the row has come to rest, the card at its start: a row gone through
+// passes its cards, and only one it rests on is told.
+function rested() {
+	const card = shown[api?.selectedScrollSnap() ?? -1];
+	if (card) onrest?.(card);
+}
+
+// To a card, at once for a reader who asks for less motion: the carousel
+// calls that no coming to rest, so the card is told of here.
+function go(index: number) {
+	const still = prefersReducedMotion.current;
+	api?.scrollTo(stop(index), still);
+	if (still) rested();
+}
+
+$effect(() => {
+	const row = api;
+	if (!row) return;
+	const measure = () => {
+		back = row.canScrollPrev();
+		on = row.canScrollNext();
+	};
+	row.on("select", measure).on("reInit", measure).on("settle", rested);
 	measure();
-	if (!onrest) return;
-	clearTimeout(settling);
-	settling = setTimeout(() => {
-		const ul = list;
-		if (!ul) return;
-		const at = [...ul.children].findIndex(
-			(li) =>
-				li instanceof HTMLElement &&
-				li.offsetLeft + li.offsetWidth / 2 > ul.scrollLeft,
-		);
-		const card = shown[at];
-		if (card) onrest(card);
-	}, restMs);
-}
+	return () =>
+		row.off("select", measure).off("reInit", measure).off("settle", rested);
+});
 
-// Each new set of cards starts at the row's start, or scrolled to the page's
-// own card where it has one.
+// Each new set of cards starts at the row's start, or at the page's own card
+// where it has one. The carousel learns of new cards only after this runs, so
+// it is told to count its stops again first: a longer set's card may be past
+// the last of the old ones.
 const ids = $derived([...shown, ...items].map((c) => c.id).join());
-const start: Attachment<HTMLUListElement> = (ul) => {
-	if (!ids) return;
-	const li = current
-		? ul.querySelector("[aria-current=page]")?.closest("li")
-		: undefined;
-	// Sideways only: scrollIntoView would also scroll the page down to the row.
-	ul.scrollTo({
-		left: li
-			? li.offsetLeft -
-				Number.parseFloat(getComputedStyle(ul).scrollPaddingLeft)
-			: 0,
-		behavior: "instant",
-	});
-	measure();
-};
+$effect(() => {
+	void ids;
+	api?.reInit();
+	api?.scrollTo(
+		stop(current ? shown.findIndex((c) => c.id === current) : 0),
+		true,
+	);
+});
 
-// A page at a time, as Plex Web's and Jellyfin's rows go: a little less than
-// the row's width, so the card cut at the edge is the first one shown.
+// A page at a time, as Plex Web's and Jellyfin's rows go: one card fewer than
+// are in view, so the card cut at the edge is the first one shown.
 function page(direction: 1 | -1) {
-	list?.scrollBy({ left: direction * list.clientWidth * 0.9 });
+	if (!api) return;
+	const by = Math.max(1, api.slidesInView().length - 1);
+	go(Math.max(0, api.selectedScrollSnap() + direction * by));
 }
 
 // Left and Right step from card to card, as a row goes on a TV: the next
-// card's link takes focus, and the row scrolls to it. Heard on the list, from
-// the links in it.
+// card's link takes focus, and the row goes to it. Heard on the list, from
+// the links in it. The row is moved here rather than by the focus, which
+// would scroll the carousel's window instead of the carousel.
 function step(event: KeyboardEvent) {
 	const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
 	if (!by || !list) return;
@@ -147,7 +153,8 @@ function step(event: KeyboardEvent) {
 	const next = cards[at + by]?.querySelector<HTMLElement>("a, button");
 	if (at < 0 || !next) return;
 	event.preventDefault();
-	next.focus();
+	next.focus({ preventScroll: true });
+	go(at + by);
 }
 
 // Safari gives a link it is clicked on no focus (it focuses the page's main
@@ -202,13 +209,30 @@ const sizes = $derived(
 	</button>
 {/snippet}
 
+{#snippet slot(body: Snippet)}
+	<!-- A slide's padding is the gap between cards, as the carousel measures
+		its slides, and the last one's is the room after the row. -->
+	<Carousel.Item
+		class="box-content w-[calc(var(--rail-card)*var(--rail-scale))] basis-auto ps-3 last:pe-3 {width}"
+	>
+		{@render body()}
+	</Carousel.Item>
+{/snippet}
+
 <!-- min-w-0: in a grid or flex row, the cards would otherwise widen the page.
-	The list is relative so what a card places absolutely (words for a screen
-	reader) scrolls with it rather than past the page's edge. It scrolls sideways
-	only and draws no scrollbar, even where scroll bars are always shown: a
-	trackpad, a swipe, Tab from card to card and the arrows move it, and its
-	padding holds a card's focus ring. -->
-<section aria-labelledby={id} class="min-w-0">
+	The row's window reaches a little past the page's column on each side and
+	its list is padded above and below, which holds a card's focus ring. The
+	list is not positioned: the carousel measures it and its slides from the
+	same ancestor, and would stop each card short by the difference. -->
+<Carousel.Root
+	aria-labelledby={id}
+	class="min-w-0"
+	opts={{ align: "start", skipSnaps: true }}
+	plugins={[WheelGesturesPlugin()]}
+	setApi={(a) => {
+		api = a;
+	}}
+>
 	<!-- A row's name is set as every other section's on a page; the pill is
 		for a row that holds more than it shows, or that always has one. Its
 		arrows sit together at the other end of the line, over the row rather
@@ -237,25 +261,20 @@ const sizes = $derived(
 			</div>
 		{/if}
 	</div>
-	<div class="relative">
+	<div class="-mx-3">
 		<!-- Picking another of the set the page is one of is moving within it, so
 			the page keeps its scroll and the picked card its focus, rather than
 			both going back to the top. -->
-		<ul
-			style:--rail-scale={scale}
-			data-sveltekit-reset={current ? "false" : undefined}
-			bind:this={list}
-			{@attach resized}
-			{@attach start}
-			onscroll={scrolled}
-			{@attach (ul) => listen(ul, "keydown", step)}
-			{@attach (ul) => listen(ul, "click", hold)}
-			class="relative -mx-3 flex scroll-smooth snap-x snap-mandatory scroll-px-3 gap-3 overflow-x-auto overflow-y-hidden px-3 py-2 scrollbar-none sm:-mx-6 sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
+		<Carousel.Content
+			bind:ref={list}
+			style="--rail-scale: {scale}"
+			data-sveltekit-reset={current ? false : undefined}
+			onkeydown={step}
+			onclick={hold}
+			class="ms-0 py-2"
 		>
 			{#each shown as c, i (c.id)}
-				<li
-					class="w-[calc(var(--rail-card)*var(--rail-scale))] shrink-0 snap-start {width}"
-				>
+				{#snippet body()}
 					<TitleCard
 						card={c}
 						{shape}
@@ -264,17 +283,17 @@ const sizes = $derived(
 						current={c.id === current}
 						{resume}
 					/>
-				</li>
+				{/snippet}
+				{@render slot(body)}
 			{/each}
 			{#if card}
 				{#each items.slice(0, railLimit) as item (item.id)}
-					<li
-						class="w-[calc(var(--rail-card)*var(--rail-scale))] shrink-0 snap-start {width}"
-					>
+					{#snippet body()}
 						{@render card(item, sizes)}
-					</li>
+					{/snippet}
+					{@render slot(body)}
 				{/each}
 			{/if}
-		</ul>
+		</Carousel.Content>
 	</div>
-</section>
+</Carousel.Root>
