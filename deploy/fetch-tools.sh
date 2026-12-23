@@ -4,26 +4,26 @@
 # each pinned by checksum. The image and the release archives both take theirs from here.
 set -eu
 
-FFMPEG_VERSION=8.1.3-1
-YTDLP_VERSION=2026.08.19
+FFMPEG_VERSION=8.1.3-2
+YTDLP_VERSION=2026.12.12
 
 goos=$1 goarch=$2 dir=$3
 case "$goos/$goarch" in
   linux/amd64)
-    ffmpeg=linux64-gpl.tar.xz ffmpeg_sum=b86dc023c64a5a9a410e6e3a938a970460214fae78f31c1553c9f88f1c289b6a
-    ytdlp=yt-dlp_linux ytdlp_sum=58162f9bfdc27458ea47bfcb311cf47028f17d8154a8bf7d689861d46399230a ;;
+    ffmpeg=linux64-gpl.tar.xz ffmpeg_sum=1df84d04c4322902dba81c290508cdf3d89524d210b9fe03154bea6c4e3bfbb6
+    ytdlp=yt-dlp_linux ytdlp_sum=57fb976d662123be366065e364f0f4a8924007c2988c7b1ca3b309201333cc7a ;;
   linux/arm64)
-    ffmpeg=linuxarm64-gpl.tar.xz ffmpeg_sum=7bc8e8d0986f7f4693f63e9728570f671f07b6e21c05d5465dd7ce461d1631dc
-    ytdlp=yt-dlp_linux_aarch64 ytdlp_sum=b16e4dab368a816cd05d477d698a605a6ae87ccee1c8ffd38fa21d7254141fcc ;;
+    ffmpeg=linuxarm64-gpl.tar.xz ffmpeg_sum=6522585818059cc886363fb1dee86ac9b8579fec3b914337fb92974ef9eb9884
+    ytdlp=yt-dlp_linux_aarch64 ytdlp_sum=13bfe554bc33a4c476a57f95484ddc3003a67d57381002ce2193005b84cbb81a ;;
   darwin/amd64)
-    ffmpeg=mac64-gpl.tar.xz ffmpeg_sum=cb2b5c154d49a6b6bfe29fa6c16510e85dcbf60b805764121a167b093d4bb6fb
-    ytdlp=yt-dlp_macos ytdlp_sum=0f192b7ec147ab6288885d6351d9ab67367640029b4377576ef46dd79cf7b202 ;;
+    ffmpeg=mac64-gpl.tar.xz ffmpeg_sum=d394180f1155f84857544a48a99869f5741ccc50c5a1f73d2797429a2b326448
+    ytdlp=yt-dlp_macos ytdlp_sum=1f5896e8d8f6a29c97ce1b9831923284cbe852d086a52b9d7286065e5bbed619 ;;
   darwin/arm64)
-    ffmpeg=macarm64-gpl.tar.xz ffmpeg_sum=22445d7299742749ad2eeb9ce87963d50def0357e45b3e6c7b69987c8365dbf6
-    ytdlp=yt-dlp_macos ytdlp_sum=0f192b7ec147ab6288885d6351d9ab67367640029b4377576ef46dd79cf7b202 ;;
+    ffmpeg=macarm64-gpl.tar.xz ffmpeg_sum=d898cc819e7c4e9219d6410ddbdaada0838f14bec6ff89e283639915394cb43f
+    ytdlp=yt-dlp_macos ytdlp_sum=1f5896e8d8f6a29c97ce1b9831923284cbe852d086a52b9d7286065e5bbed619 ;;
   windows/amd64)
-    ffmpeg=win64-clang-gpl.zip ffmpeg_sum=3691f8b2d4c39c511b5faff1c8c4687bd782dac823e63ba69f0755f7ce1af9ce
-    ytdlp=yt-dlp.exe ytdlp_sum=66674953fe251b89f4d08c5f0e35e0728679bd67ab3d7d05c0562af101dd3e7a ;;
+    ffmpeg=win64-clang-gpl.zip ffmpeg_sum=b65dd5011a80b5abec08bd559489cf188217238c8e38b5bf553504c974f5694d
+    ytdlp=yt-dlp.exe ytdlp_sum=4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6 ;;
   *) echo "no media tools for $goos/$goarch" >&2; exit 2 ;;
 esac
 
