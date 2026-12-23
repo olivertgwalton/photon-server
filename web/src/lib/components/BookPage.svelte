@@ -65,7 +65,7 @@ async function read(version: Version) {
 	>
 		{#snippet actions()}
 			{#if audiobook}
-				{@const version = audiobook}
+				{const version = $derived(audiobook)}
 				<Button
 					size="lg"
 					class="rounded-full px-5"
@@ -81,7 +81,7 @@ async function read(version: Version) {
 				{/if}
 			{/if}
 			{#if ebook}
-				{@const version = ebook}
+				{const version = $derived(ebook)}
 				<Button
 					variant={audiobook ? "glass" : "default"}
 					size="lg"
@@ -162,7 +162,7 @@ async function read(version: Version) {
 	{/if}
 
 	{#if audiobook && chapters.length}
-		{@const version = audiobook}
+		{const version = $derived(audiobook)}
 		<section aria-labelledby="chapters" class="max-w-3xl">
 			<h2 id="chapters" class="heading mb-3">Chapters</h2>
 			<Table.Root class="table-fixed">

@@ -10,7 +10,8 @@ type Lyrics = components["schemas"]["Lyrics"];
 
 // A track's lyrics, as Plexamp and Finamp show them: timed ones follow the
 // track, the line sung lit and kept in the middle, and choosing one plays
-// from it.
+// from it. Another track's are looked for afresh, rather than the last
+// track's staying up meanwhile.
 let { id, version }: { id: string; version?: string } = $props();
 
 const lyrics = $derived(lyricsOf(id, version));
@@ -36,39 +37,46 @@ function follow(l: Lyrics): Attachment<HTMLOListElement> {
 }
 </script>
 
-{#await lyrics}
-	<p class="text-ink-3 grid h-full place-items-center">Looking for lyrics…</p>
-{:then l}
-	{#if l}
-		<ol
-			{@attach follow(l)}
-			class="grid h-full content-start gap-3 overflow-y-auto px-2 py-[40%] text-xl font-semibold"
-		>
-			{#each l.lines as line, i (i)}
-				<li>
-					{#if line.start_ms != null}
-						{@const start = line.start_ms}
-						<button
-							type="button"
-							class={[
-								"text-left transition-colors outline-none hover:text-ink focus-visible:underline",
-								i === at ? "text-ink" : "text-ink-3",
-							]}
-							onclick={() => listening.seek(start / 1000)}
-						>
-							{line.text || "♪"}
-						</button>
-					{:else}
-						<span class="text-ink-2">{line.text}</span>
-					{/if}
-				</li>
-			{/each}
-		</ol>
-	{:else}
-		<p class="text-ink-3 grid h-full place-items-center">No lyrics</p>
-	{/if}
-{:catch}
-	<p class="text-ink-3 grid h-full place-items-center">
-		The lyrics couldn't be read.
-	</p>
-{/await}
+{#key lyrics}
+	<svelte:boundary>
+		{const l = $derived(await lyrics)}
+		{#if l}
+			<ol
+				{@attach follow(l)}
+				class="grid h-full content-start gap-3 overflow-y-auto px-2 py-[40%] text-xl font-semibold"
+			>
+				{#each l.lines as line, i (i)}
+					<li>
+						{#if line.start_ms != null}
+							{const start = $derived(line.start_ms)}
+							<button
+								type="button"
+								class={[
+									"text-left transition-colors outline-none hover:text-ink focus-visible:underline",
+									i === at ? "text-ink" : "text-ink-3",
+								]}
+								onclick={() => listening.seek(start / 1000)}
+							>
+								{line.text || "♪"}
+							</button>
+						{:else}
+							<span class="text-ink-2">{line.text}</span>
+						{/if}
+					</li>
+				{/each}
+			</ol>
+		{:else}
+			<p class="text-ink-3 grid h-full place-items-center">No lyrics</p>
+		{/if}
+		{#snippet pending()}
+			<p class="text-ink-3 grid h-full place-items-center">
+				Looking for lyrics…
+			</p>
+		{/snippet}
+		{#snippet failed()}
+			<p class="text-ink-3 grid h-full place-items-center">
+				The lyrics couldn't be read.
+			</p>
+		{/snippet}
+	</svelte:boundary>
+{/key}

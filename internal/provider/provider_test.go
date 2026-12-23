@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -122,9 +123,10 @@ func TestALongPauseHoldsEveryNodeBack(t *testing.T) {
 // A provider answering 429 with no wait is still given a moment between requests, not asked in a
 // loop until it bans the server.
 func TestATooManyRequestsWithNoWaitIsNotAskedInALoop(t *testing.T) {
-	asked := 0
+	// Counted atomically: the deadline can end the test's wait while the server is still answering.
+	var asked atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		asked++
+		asked.Add(1)
 		w.Header().Set("Retry-After", "0")
 		w.WriteHeader(http.StatusTooManyRequests)
 	}))
@@ -135,8 +137,8 @@ func TestATooManyRequestsWithNoWaitIsNotAskedInALoop(t *testing.T) {
 	if _, err := c.Bytes(ctx, Request{Method: http.MethodGet, Path: "/"}); err == nil {
 		t.Error("a provider that only answered 429 was answered")
 	}
-	if asked > 3 {
-		t.Errorf("asked %d times in 2.5s, want a second between each", asked)
+	if n := asked.Load(); n > 3 {
+		t.Errorf("asked %d times in 2.5s, want a second between each", n)
 	}
 }
 

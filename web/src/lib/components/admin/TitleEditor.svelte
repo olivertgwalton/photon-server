@@ -36,7 +36,7 @@ const part = "-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pt-4";
 	<Dialog.Content
 		class="flex h-[min(85svh,48rem)] flex-col overflow-hidden sm:max-w-3xl"
 	>
-		{@const loaded = load()}
+		{const loaded = $derived(load())}
 		<!-- One title, outside what waits, so the dialog is named by it
 			throughout; its name follows when it comes. -->
 		<Dialog.Header>
@@ -51,11 +51,13 @@ const part = "-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pt-4";
 			</Dialog.Title>
 		</Dialog.Header>
 		<svelte:boundary>
-			{@const [{ data: title, error }, providers, locales] = await loaded}
+			{const [{ data: title, error }, providers, locales] = $derived(
+				await loaded,
+			)}
 			{#if !title}
 				<p role="alert" class="text-destructive">{problemMessage(error)}</p>
 			{:else}
-				{@const matched = matchable(title.kind)}
+				{const matched = $derived(matchable(title.kind))}
 				<Tabs.Root
 					value={shell.editor.tab}
 					onValueChange={(tab) => (shell.editor.tab = tab as EditorTab)}

@@ -272,7 +272,9 @@ test("home's rows draw their cards at the card size chosen", async ({
 	await logIn(page);
 	const card = page
 		.getByRole("region", { name: "Recently Added in Films" })
-		.getByRole("listitem")
+		.getByRole("group")
+		.first()
+		.getByRole("link")
 		.first();
 	const width = async () => (await card.boundingBox())?.width ?? 0;
 	await expect(card).toBeVisible();
@@ -323,7 +325,7 @@ test("a rail shows twenty, and its heading leads to all of them", async ({
 }) => {
 	await logIn(page, "/titles/t-film");
 	const similar = page.getByRole("region", { name: /More like this/ });
-	await expect(similar.getByRole("listitem")).toHaveCount(20);
+	await expect(similar.getByRole("group")).toHaveCount(20);
 	await similar.getByRole("link", { name: "More like this View all" }).click();
 	await expect(page).toHaveURL("/titles/t-film/similar");
 	await expect(
@@ -585,8 +587,8 @@ test("a film's page plays the version and tracks chosen", async ({ page }) => {
 
 	// One card for one person, however many jobs they did, and performers first.
 	const cast = page.getByRole("region", { name: "Cast & crew" });
-	await expect(cast.getByRole("listitem")).toHaveCount(2);
-	await expect(cast.getByRole("listitem").first()).toContainText(
+	await expect(cast.getByRole("group")).toHaveCount(2);
+	await expect(cast.getByRole("group").first()).toContainText(
 		"Host, Creator, Director, Writer",
 	);
 	const details = page.getByRole("region", { name: "Details" });
@@ -703,25 +705,22 @@ test("another title's page starts its rows at their start", async ({
 	page,
 }) => {
 	await logIn(page, "/titles/t-film");
-	const similar = page
-		.getByRole("region", { name: /More like this/ })
-		.getByRole("list");
-	await expect(similar.getByRole("listitem")).toHaveCount(20);
-	await similar.evaluate((row) =>
-		row.scrollTo({ left: row.scrollWidth, behavior: "instant" }),
-	);
-	expect(await similar.evaluate((row) => row.scrollLeft)).toBeGreaterThan(0);
+	const similar = page.getByRole("region", { name: /More like this/ });
+	await expect(similar.getByRole("group")).toHaveCount(20);
+	const previous = similar.getByRole("button", { name: /Previous in/ });
+	await similar.getByRole("button", { name: /Next in/ }).click();
+	await expect(previous).toBeEnabled();
 	// From the keyboard: a click could land on the card beside it as the row
 	// settles.
-	const last = similar.getByRole("listitem").last().getByRole("link").first();
-	const href = await last.getAttribute("href");
-	await last.focus();
+	const paged = similar.getByRole("group").nth(5).getByRole("link").first();
+	const href = await paged.getAttribute("href");
+	await paged.focus();
 	await page.keyboard.press("Enter");
 	await expect(page).toHaveURL(href ?? "");
 	await expect(
 		similar.getByRole("link", { name: /Quiet Hours/ }),
 	).toBeVisible();
-	expect(await similar.evaluate((row) => row.scrollLeft)).toBe(0);
+	await expect(previous).toBeDisabled();
 });
 
 test("going back to another episode leaves the season and dialog picked on this one", async ({

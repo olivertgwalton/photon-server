@@ -78,8 +78,9 @@ jobs:
           PHOTON_DATABASE_URL: postgres://none/none
           PHOTON_VALKEY_URL: valkey://none:6379
         run: |
+          # The Windows runner's bash has no unzip; its 7-Zip reads the one archive that is a zip.
           for f in photon-server_*; do
-            case "$f" in *.zip) unzip -q "$f" ;; *) tar -xzf "$f" ;; esac
+            case "$f" in *.zip) 7z x -y "$f" > /dev/null ;; *) tar -xzf "$f" ;; esac
           done
           photon-server/bin/photon-server > run.log 2>&1 || true
           cat run.log
@@ -288,13 +289,21 @@ jobs:
       - name: Build PostgreSQL and Valkey
         if: steps.services.outputs.cache-hit != 'true'
         run: windows/build-services.sh services
+      # Started as the tray starts it, by a program that is not MSYS2's: started from MSYS2's own
+      # shell, a Valkey that carries its own copy of MSYS2's runtime exits before it says anything.
+      # In one step with the tests, as a step's programs end with it.
       - name: Valkey passes the kv tests
+        shell: pwsh
         env:
           TEST_VALKEY_URL: valkey://127.0.0.1:6379
         run: |
-          services/valkey/bin/valkey-server.exe --port 6379 --save "" --appendonly no > valkey.log 2>&1 &
-          trap 'kill $!' EXIT
-          go test -tags integration -count=1 ./internal/kv/ || { cat valkey.log; exit 1; }
+          $valkey = Start-Process services\valkey\bin\valkey-server.exe -PassThru -WindowStyle Hidden `
+            -ArgumentList '--port 6379 --save "" --appendonly no' `
+            -RedirectStandardOutput valkey.log -RedirectStandardError valkey.err
+          go test -tags integration -count=1 ./internal/kv/
+          $failed = $LASTEXITCODE
+          $valkey.Kill()
+          if ($failed) { Get-Content valkey.log, valkey.err; exit $failed }
       - name: Build the installer
         run: |
           unzip -q photon-server_*.zip
