@@ -8,7 +8,8 @@ import { inkOf, letteringHeight } from "#lib/lettering.ts";
 // one and a stacked one read at one weight. The box is the --lettering-h and
 // --lettering-w its class sets. Until its ink is read it is held unseen, so it
 // never jumps; a picture that cannot be read fits the box as it comes, at
-// --lettering-align.
+// --lettering-align. Another title's lettering starts over, unseen again,
+// rather than leaving the last title's up while its own is read.
 let {
 	id,
 	alt,
@@ -16,40 +17,44 @@ let {
 }: { id: string; alt: string; class?: string } = $props();
 </script>
 
-{#await inkOf(id)}
-	<div class="h-(--lettering-h) {className}" aria-hidden="true"></div>
-{:then ink}
-	{#if ink}
-		<div
-			role="img"
-			aria-label={alt}
-			class={["relative", ink.dark && "lettering-glow", className]}
-			style:aspect-ratio={ink.aspect}
-			style:height="min(calc(var(--lettering-h) * {letteringHeight(
-				ink.aspect,
-			)}), calc(var(--lettering-w) / {ink.aspect}))"
-		>
-			<!-- The clear margins spill past the box, where they are nothing. -->
+{#key id}
+	<svelte:boundary>
+		{const ink = $derived(await inkOf(id))}
+		{#if ink}
+			<div
+				role="img"
+				aria-label={alt}
+				class={["relative", ink.dark && "lettering-glow", className]}
+				style:aspect-ratio={ink.aspect}
+				style:height="min(calc(var(--lettering-h) * {letteringHeight(
+					ink.aspect,
+				)}), calc(var(--lettering-w) / {ink.aspect}))"
+			>
+				<!-- The clear margins spill past the box, where they are nothing. -->
+				<Artwork
+					{id}
+					shape="still"
+					loading="eager"
+					sizes="26rem"
+					class="pointer-events-none absolute max-w-none transition-opacity duration-500 data-loading:opacity-0"
+					style="width: {100 / ink.width}%; height: {100 /
+						ink.height}%; left: {(-ink.x / ink.width) * 100}%; top: {(-ink.y /
+						ink.height) *
+						100}%"
+				/>
+			</div>
+		{:else}
 			<Artwork
 				{id}
 				shape="still"
 				loading="eager"
 				sizes="26rem"
-				class="pointer-events-none absolute max-w-none transition-opacity duration-500 data-loading:opacity-0"
-				style="width: {100 / ink.width}%; height: {100 /
-					ink.height}%; left: {(-ink.x / ink.width) * 100}%; top: {(-ink.y /
-					ink.height) *
-					100}%"
+				{alt}
+				class="h-(--lettering-h) w-(--lettering-w) object-contain object-(--lettering-align,left) transition-opacity duration-500 data-loading:opacity-0 {className}"
 			/>
-		</div>
-	{:else}
-		<Artwork
-			{id}
-			shape="still"
-			loading="eager"
-			sizes="26rem"
-			{alt}
-			class="h-(--lettering-h) w-(--lettering-w) object-contain object-(--lettering-align,left) transition-opacity duration-500 data-loading:opacity-0 {className}"
-		/>
-	{/if}
-{/await}
+		{/if}
+		{#snippet pending()}
+			<div class="h-(--lettering-h) {className}" aria-hidden="true"></div>
+		{/snippet}
+	</svelte:boundary>
+{/key}

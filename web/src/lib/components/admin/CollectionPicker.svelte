@@ -57,7 +57,7 @@ async function create(event: SubmitEvent) {
 		<!-- Asked each time it opens, so a collection made elsewhere is there. -->
 		{#if asked.open}
 			<svelte:boundary>
-				{@const collections = await load()}
+				{const collections = $derived(await load())}
 				{#if collections.length}
 					<ul class="-mx-2 grid max-h-64 overflow-y-auto">
 						{#each collections as collection (collection.id)}

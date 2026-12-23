@@ -215,7 +215,7 @@ function jump(letters: Letter[], letter: string) {
 	{/if}
 	<p class="text-ink-3 mr-auto text-sm" aria-live="polite">
 		<svelte:boundary>
-			{@const answer = await shown}
+			{const answer = $derived(await shown)}
 			{#if "titles" in answer}
 				{count(answer.titles.total ?? 0, episodes ? "episode" : "title")}
 			{/if}
@@ -289,7 +289,7 @@ function jump(letters: Letter[], letter: string) {
 </div>
 
 <svelte:boundary>
-	{@const answer = await shown}
+	{const answer = $derived(await shown)}
 	{#if "refused" in answer}
 		<div class="grid min-h-[30svh] place-content-center gap-3 text-center">
 			<p class="heading">{answer.refused}</p>
@@ -297,7 +297,7 @@ function jump(letters: Letter[], letter: string) {
 	{:else if answer.titles.total}
 		<div class="flex flex-col gap-4 md:flex-row-reverse">
 			{#if answer.letters}
-				{@const letters = answer.letters}
+				{const letters = $derived(answer.letters)}
 				<LetterBar
 					{letters}
 					onjump={(letter: string) => jump(letters, letter)}

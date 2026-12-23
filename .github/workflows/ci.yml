@@ -23,7 +23,7 @@ jobs:
           --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
       # An S3 gateway over a folder, which checks each request's signature as S3 does.
       s3:
-        image: versity/versitygw:v1.8.0
+        image: versity/versitygw:v1.12.0
         env:
           ROOT_ACCESS_KEY: photon
           ROOT_SECRET_KEY: photonsecret
@@ -78,9 +78,9 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: golangci/golangci-lint-action@v9
+      - uses: golangci/golangci-lint-action@v10.0.0
         with:
-          version: v2.15
+          version: v2.16
   vuln:
     runs-on: ubuntu-latest
     steps:
@@ -88,7 +88,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
   tidy:
     runs-on: ubuntu-latest
     steps:
@@ -105,7 +105,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - run: test -z "$(go run golang.org/x/tools/cmd/deadcode@v0.51.0 -test -tags integration ./...)"
+      - run: test -z "$(go run golang.org/x/tools/cmd/deadcode@v0.54.0 -test -tags integration ./...)"
   web:
     runs-on: ubuntu-latest
     defaults:

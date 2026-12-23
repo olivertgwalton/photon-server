@@ -41,9 +41,7 @@ export type Order = "in_order" | "shuffled";
 // When the player stops by itself: after so long, or at the end of the track
 // or chapter playing, as Finamp's and Plexamp's sleep timers do.
 export type Sleep =
-	| { kind: "off" }
-	| { kind: "at"; until: number }
-	| { kind: "end"; at: number };
+	{ kind: "off" } | { kind: "at"; until: number } | { kind: "end"; at: number };
 
 // One thing on an audio element of its own: what plays, or the next, opened
 // and buffering before the one playing ends, so it starts at once.

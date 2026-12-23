@@ -49,7 +49,7 @@ function subject(job: Schemas["DeadJob"]) {
 	{#if data.dead.length}
 		<ul class="grid gap-3">
 			{#each data.dead as job (job.id)}
-				{@const href = subject(job)}
+				{const href = $derived(subject(job))}
 				<li
 					class="bg-raise grid gap-2 rounded-xl p-4 sm:grid-cols-[1fr_auto] sm:items-start"
 				>

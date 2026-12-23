@@ -92,7 +92,7 @@ const target = "group grid justify-items-center gap-3 rounded-xl outline-none";
 			<h1 class="title">Who's watching?</h1>
 			<ul class="flex flex-wrap justify-center gap-6 sm:gap-8">
 				{#each data.profiles as profile (profile.id)}
-					{@const current = profile.id === data.current}
+					{const current = $derived(profile.id === data.current)}
 					<li>
 						{#if current}
 							<form onsubmit={choose}>

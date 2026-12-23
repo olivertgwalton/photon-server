@@ -354,15 +354,14 @@ const refreshOptions = $derived(
 		<Field.Group class="mt-7">
 			{#key kind}
 				{#each fresh?.sources ?? [] as made (made.kind)}
-					{@const item = made.kind}
-					{@const fetchable = options?.fetchable.find((x) => x.kind === item)}
+					{const item = $derived(made.kind)}
+					{const fetchable = $derived(
+						options?.fetchable.find((x) => x.kind === item),
+					)}
 					{#each fetchers as { f, title, said } (f)}
-						{@const id = `sources-${item}-${f}`}
-						{@const offered = offeredSources(
-							providers,
-							fetchable?.[f] ?? [],
-							f,
-							item,
+						{const id = $derived(`sources-${item}-${f}`)}
+						{const offered = $derived(
+							offeredSources(providers, fetchable?.[f] ?? [], f, item),
 						)}
 						<!-- A track is described with its album, and ranks nothing of its own. -->
 						{#if offered.length}

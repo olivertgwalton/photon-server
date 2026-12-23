@@ -58,8 +58,8 @@ async function fetchOne(found: Found, s: Found["items"][number]) {
 			<Dialog.Description>{shell.subtitleSearch.title}</Dialog.Description>
 		</Dialog.Header>
 		<svelte:boundary>
-			{@const first = await startLanguage()}
-			{@const lang = shell.subtitleSearch.language || first}
+			{const first = $derived(await startLanguage())}
+			{const lang = $derived(shell.subtitleSearch.language || first)}
 			<Choice
 				aria-label="Language"
 				class="w-56"
@@ -70,7 +70,7 @@ async function fetchOne(found: Found, s: Found["items"][number]) {
 				}}
 			/>
 			<svelte:boundary>
-				{@const { data: found, error } = await search(lang)}
+				{const { data: found, error } = $derived(await search(lang))}
 				<!-- Another language's results stay, dimmed, until its own come. -->
 				<div
 					class={[

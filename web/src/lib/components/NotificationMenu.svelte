@@ -89,7 +89,7 @@ let declining = $state<components["schemas"]["Notification"]>();
 				<ul class="grid gap-1">
 					{#each inbox.notifications as n (n.id)}
 						{#if n.kind === "title" && n.title}
-							{@const title = n.title}
+							{const title = $derived(n.title)}
 							<li>
 								<Item.Root size="sm">
 									{#snippet child({ props })}
@@ -130,7 +130,7 @@ let declining = $state<components["schemas"]["Notification"]>();
 								</Item.Root>
 							</li>
 						{:else if n.kind === "request" && n.request}
-							{@const r = n.request}
+							{const r = $derived(n.request)}
 							<li>
 								<Item.Root size="sm" class="flex-wrap">
 									<Item.Content>
@@ -208,8 +208,8 @@ let declining = $state<components["schemas"]["Notification"]>();
 	bind:request={
 		() => declining?.request,
 		(r) => {
-	if (!r) declining = undefined;
-}
+			if (!r) declining = undefined;
+		}
 	}
 	ondecline={(_, reason) => {
 		if (declining) inbox.decide(declining, "decline", reason);

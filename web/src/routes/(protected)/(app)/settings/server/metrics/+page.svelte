@@ -236,8 +236,8 @@ function ago(seconds: number, now: number) {
 	<h2 id="nodes" class="heading">Nodes</h2>
 	<div class="grid gap-4 md:grid-cols-2">
 		{#each latest.nodes as n (n.id)}
-			{@const m = n.metrics}
-			{@const p = last(n.id)}
+			{const m = $derived(n.metrics)}
+			{const p = $derived(last(n.id))}
 			<Card.Root>
 				<Card.Header>
 					<Card.Title
@@ -332,7 +332,7 @@ function ago(seconds: number, now: number) {
 	{:else if kinds.length}
 		<JobsTable counts={cluster.jobs} {kinds} afterLabel="Oldest due">
 			{#snippet after(kind: Schemas["JobKind"])}
-				{@const due = cluster.oldest_due_seconds[kind]}
+				{const due = $derived(cluster.oldest_due_seconds[kind])}
 				{due === undefined ? "" : ago(due, clock.now)}
 			{/snippet}
 		</JobsTable>
