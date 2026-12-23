@@ -118,7 +118,7 @@ jobs:
           go-version-file: go.mod
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: "1.4"
+          bun-version: "1.5"
       - run: bun install --frozen-lockfile
       - name: The API's types match the server's routes
         run: bun run api && git diff --exit-code src/lib/api/schema.d.ts
