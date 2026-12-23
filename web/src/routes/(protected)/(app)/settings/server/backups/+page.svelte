@@ -63,7 +63,7 @@ async function restore(name: string) {
 	{#if b.items.length}
 		<ul class="grid gap-3">
 			{#each b.items as dump (dump.name)}
-				{@const made = when.format(new Date(dump.made_at))}
+				{const made = $derived(when.format(new Date(dump.made_at)))}
 				<li
 					class="bg-raise grid gap-3 rounded-xl p-4 sm:grid-cols-[1fr_auto] sm:items-center"
 				>

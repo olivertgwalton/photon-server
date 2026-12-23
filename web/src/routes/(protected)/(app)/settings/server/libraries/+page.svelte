@@ -34,8 +34,10 @@ const live = liveStream();
 {#if data.libraries.length}
 	<ul class="grid gap-3">
 		{#each data.libraries as library (library.id)}
-			{@const scan = live.state.scans.find((s) => s.library_id === library.id)}
-			{@const KindIcon = libraryIcons[library.kind]}
+			{const scan = $derived(
+				live.state.scans.find((s) => s.library_id === library.id),
+			)}
+			{const KindIcon = $derived(libraryIcons[library.kind])}
 			<li
 				class="bg-raise grid gap-3 rounded-xl p-4 sm:grid-cols-[1fr_auto] sm:items-center"
 			>

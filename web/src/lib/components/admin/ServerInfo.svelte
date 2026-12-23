@@ -127,7 +127,7 @@ const folders = $derived<[string, components["schemas"]["Folder"]][]>([
 		</Table.Header>
 		<Table.Body>
 			{#each nodes as node (node.id)}
-				{@const up = node.online}
+				{const up = $derived(node.online)}
 				<Table.Row>
 					<Table.Cell class="whitespace-normal">
 						<span class="text-ink">

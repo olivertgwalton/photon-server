@@ -28,8 +28,8 @@ let reason = $derived.by(() => {
 	bind:open={
 		() => !!request,
 		(open) => {
-	if (!open) request = undefined;
-}
+			if (!open) request = undefined;
+		}
 	}
 >
 	<AlertDialog.Content>

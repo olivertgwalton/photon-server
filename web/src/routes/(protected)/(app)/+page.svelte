@@ -68,11 +68,12 @@ function title(r: (typeof data.rails)[number]) {
 <div class="grid gap-8">
 	{#if pool}
 		<svelte:boundary>
-			{@const { cards, turn } = await pool}
-			{@const rested =
+			{const { cards, turn } = $derived(await pool)}
+			{const rested = $derived(
 				turn === "rests" && resting.id
 					? (await known).get(resting.id)
-					: undefined}
+					: undefined,
+			)}
 			{#if cards.length}
 				<!-- Curated, the showcase wears the title the reader rests on. -->
 				<Showcase cards={turn === "slides" ? cards : [rested ?? cards[0]]} />
@@ -85,7 +86,7 @@ function title(r: (typeof data.rails)[number]) {
 	{/if}
 	{#each data.rails as r (r.key)}
 		<svelte:boundary>
-			{@const page = await r.cards.catch(() => unread)}
+			{const page = $derived(await r.cards.catch(() => unread))}
 			{#if page.items.length}
 				<Rail
 					title={title(r) ?? r.kind}
@@ -110,7 +111,7 @@ function title(r: (typeof data.rails)[number]) {
 </div>
 
 <svelte:boundary>
-	{@const said = await instead}
+	{const said = $derived(await instead)}
 	{#if said?.refused}
 		<div class="grid min-h-[50svh] place-content-center gap-2 text-center">
 			<p class="heading">{said.refused}</p>

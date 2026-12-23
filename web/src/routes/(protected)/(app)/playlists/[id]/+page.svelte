@@ -158,7 +158,7 @@ function drop(entry: string) {
 						{#snippet end()}
 							<!-- A rule's finding is no entry of its own to move or take out. -->
 							{#if entry.entry_id}
-								{@const entryID = entry.entry_id}
+								{const entryID = $derived(entry.entry_id)}
 								<Button
 									variant="ghost"
 									size="icon-sm"

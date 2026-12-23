@@ -52,11 +52,10 @@ const progress = (e: Schemas["Card"]) =>
 			{show.title}
 		</Popover.Title>
 		<svelte:boundary>
-			{@const { data, error } = await client().GET(
-				"/api/v1/titles/{id}/playable",
-				{
+			{const { data, error } = $derived(
+				await client().GET("/api/v1/titles/{id}/playable", {
 					params: { path: { id: show.id } },
-				},
+				}),
 			)}
 			{#if !data}
 				<p role="alert" class="text-destructive px-2">
@@ -65,8 +64,8 @@ const progress = (e: Schemas["Card"]) =>
 			{/if}
 			<ol class="grid max-h-80 gap-0.5 overflow-y-auto">
 				{#each data?.items ?? [] as e (e.id)}
-					{@const picture = e.thumb ?? e.backdrop}
-					{@const done = progress(e)}
+					{const picture = $derived(e.thumb ?? e.backdrop)}
+					{const done = $derived(progress(e))}
 					<li>
 						<a
 							href="/play/{e.id}"

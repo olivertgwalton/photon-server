@@ -81,7 +81,7 @@ async function make(list: KeptList) {
 		</search>
 		<div class="-mx-6 min-h-0 flex-1 overflow-y-auto px-6 py-1">
 			<svelte:boundary>
-				{@const answer = await lists}
+				{const answer = $derived(await lists)}
 				{#if answer.error}
 					<p role="alert" class="text-destructive text-sm">
 						{problemMessage(answer.error)}
