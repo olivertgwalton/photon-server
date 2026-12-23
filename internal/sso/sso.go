@@ -114,6 +114,7 @@ func (s *Service) Callback(slug string) *url.URL {
 	if base == nil {
 		return nil
 	}
+	//nolint:gosec // G125: a slug is lower case letters, digits and hyphens, as the API takes one
 	return base.JoinPath(strings.Replace(CallbackPattern, "{slug}", slug, 1))
 }
 

@@ -47,7 +47,7 @@ func onPublicURL(public, u *url.URL) string {
 			query.WriteString(url.QueryEscape(k) + "=" + url.QueryEscape(v))
 		}
 	}
-	target := public.JoinPath(path.String())
+	target := public.JoinPath(path.String()) //nolint:gosec // G125: each part was escaped above
 	target.RawQuery = query.String()
 	return target.String()
 }

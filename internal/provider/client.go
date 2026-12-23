@@ -136,7 +136,7 @@ func (c Client) request(ctx context.Context, r Request) (*http.Request, error) {
 	if base.Scheme != "http" && base.Scheme != "https" || base.Host == "" || base.User != nil {
 		return nil, fmt.Errorf("%s: %w: its address is not http or https of a host", c.Name, ErrNotConfigured)
 	}
-	target := base.JoinPath(r.Path)
+	target := base.JoinPath(r.Path) //nolint:gosec // G125: a caller's whole path, whose parts it escapes
 	target.RawQuery = r.Query.Encode()
 	var body io.Reader
 	var contentType string
