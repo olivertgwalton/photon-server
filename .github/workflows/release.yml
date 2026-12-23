@@ -289,13 +289,18 @@ jobs:
       - name: Build PostgreSQL and Valkey
         if: steps.services.outputs.cache-hit != 'true'
         run: windows/build-services.sh services
+      # Started as the tray starts it, by a program that is not MSYS2's: started from MSYS2's own
+      # shell, a Valkey that carries its own copy of MSYS2's runtime exits before it says anything.
+      - name: Start Valkey
+        shell: pwsh
+        run: >-
+          Start-Process services\valkey\bin\valkey-server.exe
+          -ArgumentList '--port 6379 --save "" --appendonly no'
+          -RedirectStandardOutput valkey.log -RedirectStandardError valkey.err -WindowStyle Hidden
       - name: Valkey passes the kv tests
         env:
           TEST_VALKEY_URL: valkey://127.0.0.1:6379
-        run: |
-          services/valkey/bin/valkey-server.exe --port 6379 --save "" --appendonly no > valkey.log 2>&1 &
-          trap 'kill $!' EXIT
-          go test -tags integration -count=1 ./internal/kv/ || { cat valkey.log; exit 1; }
+        run: go test -tags integration -count=1 ./internal/kv/ || { cat valkey.log valkey.err; exit 1; }
       - name: Build the installer
         run: |
           unzip -q photon-server_*.zip
