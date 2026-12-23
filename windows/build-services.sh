@@ -48,7 +48,9 @@ tar -xzf "$work/valkey.tar.gz" -C "$work"
 (
   cd "$work/valkey-$VALKEY_VERSION"
   # Valkey asks for GNU extensions on Linux alone; MSYS2 hides dladdr, which it uses, without them.
-  make -j"$(nproc)" -s BUILD_TLS=no SERVER_CFLAGS=-D_GNU_SOURCE valkey-server >/dev/null
+  # MSYS2 has select alone, and from 9.2 Valkey will not start with more clients than select's set
+  # holds: 1024 by default, where the 3200 files MSYS2 allows leave it 3168 clients and 128 more.
+  make -j"$(nproc)" -s BUILD_TLS=no SERVER_CFLAGS='-D_GNU_SOURCE -DFD_SETSIZE=4096' valkey-server >/dev/null
 )
 vk="$out/valkey"
 rm -rf "$vk"
