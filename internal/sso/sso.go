@@ -41,8 +41,11 @@ const (
 	discoveryTTL = time.Hour
 	// askWithin bounds each request to a provider.
 	askWithin = 15 * time.Second
+	// callbackUnder and callbackEnd are a callback's address either side of its provider's slug.
+	callbackUnder = "/api/v1/auth/sign-in-providers/"
+	callbackEnd   = "callback"
 	// CallbackPattern is where a provider sends a browser back to, as the API routes it.
-	CallbackPattern = "/api/v1/auth/sign-in-providers/{slug}/callback"
+	CallbackPattern = callbackUnder + "{slug}/" + callbackEnd
 	// defaultName is a profile made for an account that gives no name of its own.
 	defaultName = "User"
 )
@@ -114,8 +117,7 @@ func (s *Service) Callback(slug string) *url.URL {
 	if base == nil {
 		return nil
 	}
-	//nolint:gosec // G125: a slug is lower case letters, digits and hyphens, as the API takes one
-	return base.JoinPath(strings.Replace(CallbackPattern, "{slug}", slug, 1))
+	return base.JoinPath(callbackUnder, url.PathEscape(slug), callbackEnd)
 }
 
 // discovered is a provider's metadata, as read at.
