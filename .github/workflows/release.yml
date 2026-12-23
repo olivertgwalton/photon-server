@@ -78,8 +78,9 @@ jobs:
           PHOTON_DATABASE_URL: postgres://none/none
           PHOTON_VALKEY_URL: valkey://none:6379
         run: |
+          # The Windows runner's bash has no unzip; its 7-Zip reads the one archive that is a zip.
           for f in photon-server_*; do
-            case "$f" in *.zip) unzip -q "$f" ;; *) tar -xzf "$f" ;; esac
+            case "$f" in *.zip) 7z x -y "$f" > /dev/null ;; *) tar -xzf "$f" ;; esac
           done
           photon-server/bin/photon-server > run.log 2>&1 || true
           cat run.log
