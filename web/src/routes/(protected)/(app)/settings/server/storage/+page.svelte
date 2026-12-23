@@ -150,7 +150,7 @@ const origin = $derived(probe ? new URL(probe).origin : "");
 		</Card.Header>
 		<Card.Content class="grid gap-4">
 			{#each move.copies as copy (copy.node ?? "shared")}
-				{@const label = from(copy.node)}
+				{const label = $derived(from(copy.node))}
 				<div class="grid gap-1.5 text-sm">
 					<div class="flex justify-between gap-4">
 						<span class="text-ink">{label}</span>

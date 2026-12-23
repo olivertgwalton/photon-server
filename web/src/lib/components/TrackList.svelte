@@ -56,8 +56,8 @@ const split = $derived(discs(tracks));
 				</Table.Row>
 			{/if}
 			{#each on as track (track.id)}
-				{@const playing = listening.current?.id === track.id}
-				{@const also = guests(track, artist)}
+				{const playing = $derived(listening.current?.id === track.id)}
+				{const also = $derived(guests(track, artist))}
 				<Table.Row class="group border-line/50 relative">
 					<Table.Cell class="text-ink-3 w-12 text-right font-mono tabular-nums">
 						{#if playing}

@@ -49,9 +49,10 @@ function facts(s: Stream): [string, string | number | undefined][] {
 
 {#snippet list(rows: [string, string | number | undefined][])}
 	<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-		{#each rows.filter(
-			([, v]) => v !== undefined && v !== "",
-		) as [name, value] (name)}
+		{#each rows.filter(([, v]) => v !== undefined && v !== "") as [
+			name,
+			value,
+		] (name)}
 			<dt class="text-ink-3">{name}</dt>
 			<dd class="text-ink min-w-0 wrap-break-word">{value}</dd>
 		{/each}

@@ -198,7 +198,7 @@ function arrow(row: Section["row"], way: Way): Attachment<HTMLElement> {
 	<Card.Content>
 		<ol class="grid gap-2" aria-label="Home rows">
 			{#each home as section, i (section.row)}
-				{@const name = words.rows[section.row]}
+				{const name = $derived(words.rows[section.row])}
 				<li
 					{@attach drag.row(i)}
 					class={[

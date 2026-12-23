@@ -117,7 +117,7 @@ const unlockAll = () =>
 	<Field.Group>
 		{#each fields as field (field.key)}
 			<Field.Field>
-				{@const shut = locked.has(field.key) || locking.has(field.key)}
+				{const shut = $derived(locked.has(field.key) || locking.has(field.key))}
 				<div class="flex items-center gap-2">
 					<Field.Label for="{id}-field-{field.key}">{field.label}</Field.Label>
 					<button

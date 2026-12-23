@@ -59,7 +59,7 @@ function save(event: SubmitEvent, tracker: Tracker) {
 
 <div class="grid items-start gap-4 lg:grid-cols-2">
 	{#each data.trackers as t (t.tracker)}
-		{@const name = words.trackers[t.tracker] ?? t.tracker}
+		{const name = $derived(words.trackers[t.tracker] ?? t.tracker)}
 		<Card.Root>
 			<Card.Header>
 				<Card.Title><h2 class="heading">{name}</h2></Card.Title>

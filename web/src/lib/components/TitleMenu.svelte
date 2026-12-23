@@ -88,7 +88,7 @@ async function listen(id: string, order: Order) {
 	>
 		{#if card}
 			{#if music}
-				{@const id = card.id}
+				{const id = $derived(card.id)}
 				<DropdownMenu.Item onSelect={() => listen(id, "in_order")}>
 					<PlayIcon />Play
 				</DropdownMenu.Item>
@@ -179,10 +179,10 @@ async function listen(id: string, order: Order) {
 				</DropdownMenu.Item>
 			{/if}
 			{#if card.show}
-				{@const show = card.show}
+				{const show = $derived(card.show)}
 				<DropdownMenu.Separator />
 				{#if card.season}
-					{@const season = card.season}
+					{const season = $derived(card.season)}
 					<DropdownMenu.Item onSelect={() => goto(`/titles/${season.id}`)}>
 						<TvIcon />Go to {season.title}
 					</DropdownMenu.Item>

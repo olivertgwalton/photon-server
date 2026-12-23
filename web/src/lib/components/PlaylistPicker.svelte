@@ -33,7 +33,9 @@ async function create(event: SubmitEvent) {
 		</Dialog.Header>
 		<!-- Asked each time it opens, so a list made elsewhere is there. -->
 		<svelte:boundary>
-			{@const { data, error } = await client().GET("/api/v1/playlists")}
+			{const { data, error } = $derived(
+				await client().GET("/api/v1/playlists"),
+			)}
 			{#if !data}
 				<p role="alert" class="text-destructive">{problemMessage(error)}</p>
 			{:else if data.items.length}

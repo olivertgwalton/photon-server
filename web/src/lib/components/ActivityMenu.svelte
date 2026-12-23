@@ -58,7 +58,7 @@ const running = $derived(working + state.playbacks.length);
 			{#if state.playbacks.length}
 				<ul class="grid grid-cols-1 gap-3 text-sm" aria-label="Streams">
 					{#each state.playbacks as p (p.id)}
-						{@const name = fullTitle(p.title, p.title.show)}
+						{const name = $derived(fullTitle(p.title, p.title.show))}
 						<li class="grid grid-cols-1 gap-1.5">
 							<p class="flex justify-between gap-4">
 								<a

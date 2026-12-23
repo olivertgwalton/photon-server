@@ -16,15 +16,15 @@ const fadeMS = 2000;
 // one's goes on.
 const set = $derived(themes.join());
 let index = $derived.by(() => {
-	set;
+	void set;
 	return 0;
 });
 let stopped = $derived.by(() => {
-	set;
+	void set;
 	return false;
 });
 let playing = $derived.by(() => {
-	set;
+	void set;
 	return false;
 });
 

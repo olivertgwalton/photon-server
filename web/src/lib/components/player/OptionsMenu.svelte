@@ -227,14 +227,14 @@ async function copyLyrics() {
 						<span class="truncate">Go to book</span>
 					</DropdownMenu.Item>
 				{:else if item.from}
-					{@const album = item.from}
+					{const album = $derived(item.from)}
 					<DropdownMenu.Item onSelect={() => go(album.id)}>
 						<DiscIcon />
 						<span class="truncate">Go to {album.title}</span>
 					</DropdownMenu.Item>
 				{/if}
 				{#if item.creator}
-					{@const creator = item.creator}
+					{const creator = $derived(item.creator)}
 					<DropdownMenu.Item onSelect={() => go(creator.id)}>
 						<UserIcon />
 						<span class="truncate">Go to {creator.title}</span>
@@ -256,7 +256,7 @@ async function copyLyrics() {
 			{#if item.kind === "book"}
 				<SpeedMenu />
 				{#if item.chapters?.length}
-					{@const chapters = item.chapters}
+					{const chapters = $derived(item.chapters)}
 					<DropdownMenu.Sub>
 						<DropdownMenu.SubTrigger
 							><ListIcon />Chapters</DropdownMenu.SubTrigger

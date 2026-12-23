@@ -125,7 +125,7 @@ $effect(() => {
 // the last of the old ones.
 const ids = $derived([...shown, ...items].map((c) => c.id).join());
 $effect(() => {
-	ids;
+	void ids;
 	api?.reInit();
 	api?.scrollTo(
 		stop(current ? shown.findIndex((c) => c.id === current) : 0),
